@@ -1,129 +1,113 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
-    <title>Registro Blockchain</title>
-    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
-
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #1f1c2c, #928dab);
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0;
-        }
-
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 12px;
-            width: 400px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            text-align: center;
-        }
-
-        h2 {
-            margin-bottom: 20px;
-        }
-
-        button {
-            background: #4CAF50;
-            border: none;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            margin-top: 10px;
-        }
-
-        button:hover {
-            background: #45a049;
-        }
-
-        input {
-            width: 90%;
-            padding: 10px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
-            margin-top: 10px;
-        }
-
-        #resultado {
-            margin-top: 15px;
-            font-size: 14px;
-            word-break: break-all;
-        }
-
-        .wallet {
-            font-size: 12px;
-            color: #555;
-            margin-top: 10px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web3 - Aplicação Blockchain</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
-
     <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🔗 Web3 Blockchain App</h1>
+                <p class="subtitle">Demonstração de aplicação descentralizada</p>
+            </div>
+            <button id="connectBtn" class="btn-connect">Conectar MetaMask</button>
+        </header>
 
-        <h2>Registro na Blockchain</h2>
+        <!-- Wallet Info -->
+        <div class="wallet-info" id="walletInfo" style="display: none;">
+            <div class="wallet-details">
+                <span class="wallet-label">Carteira Conectada:</span>
+                <span class="wallet-address" id="walletAddress"></span>
+            </div>
+            <button id="disconnectBtn" class="btn-disconnect">Desconectar</button>
+        </div>
 
-        <button onclick="connectWallet()">Conectar Carteira</button>
+        <!-- Content Grid -->
+        <main class="content">
+            <!-- Card 1: Registrar Dado -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>📝 Registrar Dado</h2>
+                    <p class="card-description">Armazene informações permanentemente na blockchain</p>
+                </div>
+                <div class="card-body">
+                    <input type="text" id="statusInput" placeholder="Ex: Produto enviado, Pedido confirmado..."
+                        maxlength="500" class="input-field">
+                    <div class="char-count">
+                        <span id="charCount">0</span>/500
+                    </div>
+                    <button id="registrarBtn" class="btn-primary" disabled>
+                        <span class="btn-text">Registrar na Blockchain</span>
+                        <span class="btn-loader" style="display: none;">⏳</span>
+                    </button>
+                    <div id="resultado1" class="resultado"></div>
+                </div>
+            </section>
 
-        <div class="wallet" id="wallet"></div>
+            <!-- Card 2: Enviar Token -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>💰 Enviar Token</h2>
+                    <p class="card-description">Transfira tokens ERC-20 para outra carteira</p>
+                </div>
+                <div class="card-body">
+                    <input type="text" id="recipientAddress" placeholder="Endereço da carteira (0x...)"
+                        class="input-field">
+                    <input type="number" id="tokenAmount" placeholder="Quantidade de tokens" min="0" step="0.01"
+                        class="input-field">
+                    <button id="transferBtn" class="btn-primary" disabled>
+                        <span class="btn-text">Enviar Token</span>
+                        <span class="btn-loader" style="display: none;">⏳</span>
+                    </button>
+                    <div id="resultado2" class="resultado"></div>
+                </div>
+            </section>
 
-        <input id="status" placeholder="Digite um status">
+            <!-- Card 3: Verificar Hash -->
+            <section class="card">
+                <div class="card-header">
+                    <h2>✅ Verificar Hash</h2>
+                    <p class="card-description">Valide a integridade de arquivos via hash</p>
+                </div>
+                <div class="card-body">
+                    <div class="file-upload">
+                        <input type="file" id="fileInput" class="file-input" accept="*">
+                        <label for="fileInput" class="file-label">
+                            <span class="upload-icon">📁</span>
+                            <span>Selecione um arquivo ou arraste aqui</span>
+                        </label>
+                    </div>
+                    <div id="hashResult" class="hash-result" style="display: none;">
+                        <div class="hash-info">
+                            <span class="hash-label">Hash SHA-256:</span>
+                            <code id="hashValue" class="hash-value"></code>
+                            <button class="btn-copy" id="copyHashBtn" title="Copiar hash">📋</button>
+                        </div>
+                    </div>
+                    <button id="registrarHashBtn" class="btn-primary" disabled style="margin-top: 10px;">
+                        <span class="btn-text">Registrar Hash na Blockchain</span>
+                        <span class="btn-loader" style="display: none;">⏳</span>
+                    </button>
+                    <div id="resultado3" class="resultado"></div>
+                </div>
+            </section>
+        </main>
 
-        <button onclick="enviar()">Registrar</button>
-
-        <p id="resultado"></p>
-
+        <!-- Footer -->
+        <footer class="footer">
+            <p>⚠️ Esta é uma aplicação de demonstração para fins educacionais</p>
+            <p>Certifique-se de estar na rede de teste correta (Sepolia, Mumbai, etc)</p>
+        </footer>
     </div>
 
-    <script>
-
-        let provider;
-        let signer;
-        let contract;
-
-        const contractAddress = "COLOQUE_O_ENDERECO_DO_CONTRATO";
-
-        const abi = [
-            "function registrarStatus(string memory _status) public"
-        ];
-
-        async function connectWallet() {
-
-            provider = new ethers.providers.Web3Provider(window.ethereum);
-            await provider.send("eth_requestAccounts", []);
-
-            signer = provider.getSigner();
-
-            const address = await signer.getAddress();
-
-            document.getElementById("wallet").innerText = "Carteira: " + address;
-
-            contract = new ethers.Contract(contractAddress, abi, signer);
-
-        }
-
-        async function enviar() {
-
-            const texto = document.getElementById("status").value;
-
-            const tx = await contract.registrarStatus(texto);
-
-            document.getElementById("resultado").innerText =
-                "Transação enviada: " + tx.hash;
-
-        }
-
-    </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script src="scripts.js"></script>
 </body>
 
 </html>
