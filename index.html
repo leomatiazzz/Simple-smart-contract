@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registro Blockchain</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #4CAF50;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+        }
+
+        #resultado {
+            margin-top: 15px;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .wallet {
+            font-size: 12px;
+            color: #555;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Registro na Blockchain</h2>
+
+        <button onclick="connectWallet()">Conectar Carteira</button>
+
+        <div class="wallet" id="wallet"></div>
+
+        <input id="status" placeholder="Digite um status">
+
+        <button onclick="enviar()">Registrar</button>
+
+        <p id="resultado"></p>
+
+    </div>
+
+    <script>
+
+        let provider;
+        let signer;
+        let contract;
+
+        const contractAddress = "COLOQUE_O_ENDERECO_DO_CONTRATO";
+
+        const abi = [
+            "function registrarStatus(string memory _status) public"
+        ];
+
+        async function connectWallet() {
+
+            provider = new ethers.providers.Web3Provider(window.ethereum);
+            await provider.send("eth_requestAccounts", []);
+
+            signer = provider.getSigner();
+
+            const address = await signer.getAddress();
+
+            document.getElementById("wallet").innerText = "Carteira: " + address;
+
+            contract = new ethers.Contract(contractAddress, abi, signer);
+
+        }
+
+        async function enviar() {
+
+            const texto = document.getElementById("status").value;
+
+            const tx = await contract.registrarStatus(texto);
+
+            document.getElementById("resultado").innerText =
+                "Transação enviada: " + tx.hash;
+
+        }
+
+    </script>
+
+</body>
+
+</html>
